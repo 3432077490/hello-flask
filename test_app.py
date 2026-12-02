@@ -144,5 +144,52 @@ class TestGuessGame(unittest.TestCase):
         self.assertTrue(won)
 
 
+class TestSiteNavigation(unittest.TestCase):
+    """Issue #10: 三页面统一顶部导航栏契约（存在性/互链/当前页高亮/窄屏 wrap）"""
+
+    NAV_PAGES = ("/", "/game", "/guess")
+
+    def setUp(self):
+        self.client = app.test_client()
+        self.client.testing = True
+
+    def test_nav_present_with_three_links_on_all_pages(self):
+        for page in self.NAV_PAGES:
+            r = self.client.get(page)
+            self.assertEqual(r.status_code, 200, page)
+            html = r.data.decode("utf-8")
+            self.assertIn('class="site-nav"', html, page)
+            for href in ("/", "/game", "/guess"):
+                self.assertIn(f'href="{href}"', html, page)
+            for label in ("心情记录", "贪吃蛇", "猜数字"):
+                self.assertIn(label, html, page)
+
+    def test_nav_active_marks_current_page(self):
+        r = self.client.get("/")
+        self.assertRegex(
+            r.data.decode("utf-8"), r'class="nav-link nav-active"[^>]*href="/"'
+        )
+        r = self.client.get("/guess")
+        self.assertRegex(
+            r.data.decode("utf-8"), r'class="nav-link nav-active"[^>]*href="/guess"'
+        )
+
+    def test_nav_active_on_game_page_via_inline_script(self):
+        r = self.client.get("/game")
+        html = r.data.decode("utf-8")
+        self.assertIn("location.pathname", html)
+        self.assertIn("nav-active", html)
+
+    def test_nav_wraps_for_narrow_viewports(self):
+        for page in ("/", "/guess"):
+            r = self.client.get(page)
+            self.assertIn("flex-wrap:wrap", r.data.decode("utf-8"), page)
+        css = self.client.get("/static/game/game.css")
+        self.assertEqual(css.status_code, 200)
+        css_text = css.data.decode("utf-8")
+        self.assertIn(".site-nav", css_text)
+        self.assertIn("flex-wrap:wrap", css_text)
+
+
 if __name__ == "__main__":
     unittest.main()

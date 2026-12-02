@@ -29,7 +29,7 @@
 
   var snake, direction, directionQueue, food, score, state; // state: "idle" | "running" | "over" | "won"
 
-  function reset() {
+  function layoutBoard() {
     snake = [
       { x: 9, y: 10 },
       { x: 8, y: 10 },
@@ -38,25 +38,20 @@
     direction = { x: 1, y: 0 };
     directionQueue = [];
     score = 0;
-    state = "running";
     placeFood();
     updateHud();
+  }
+
+  function reset() { // reset 语义 = 开局：布景后直接进入 running
+    layoutBoard();
+    state = "running";
     overlayEl.hidden = true;
   }
 
   // Issue #12: 进入页面先待机（画面静止不开局），点「开始游戏」/空格/回车才 reset 开局
   function prepareIdle() {
-    snake = [
-      { x: 9, y: 10 },
-      { x: 8, y: 10 },
-      { x: 7, y: 10 }
-    ];
-    direction = { x: 1, y: 0 };
-    directionQueue = [];
-    score = 0;
+    layoutBoard();
     state = "idle";
-    placeFood();
-    updateHud();
     showOverlay("准备开始", "点「开始游戏」或按 空格 / 回车 开局", "开始游戏");
   }
 

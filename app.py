@@ -102,10 +102,20 @@ h1{text-align:center;font-size:22px;margin:10px 0 6px}
 .guide{border:1px dashed #3168e0;border-radius:8px;padding:14px;margin-top:10px}
 .guide h3{font-size:13px;color:#3168e0;margin-bottom:8px}
 .guide ol{font-size:12px;color:#555;padding-left:18px;line-height:1.8}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px;background:#fff;border-radius:12px;padding:6px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.nav-link{flex:1;min-width:0;text-align:center;padding:8px 10px;border-radius:8px;color:#555;font-size:14px;font-weight:500;text-decoration:none;transition:all .15s}
+.nav-link:hover{background:#e8eaf6;color:#3168e0}
+.nav-active{background:#3168e0;color:#fff}
+.nav-active:hover{background:#3168e0;color:#fff}
 </style>
 </head>
 <body>
 <div class="container">
+<nav class="site-nav" aria-label="\u7ad9\u5185\u5bfc\u822a">
+<a class="nav-link nav-active" aria-current="page" href="/">\u5fc3\u60c5\u8bb0\u5f55</a>
+<a class="nav-link" href="/game">\u8d2a\u5403\u86c7</a>
+<a class="nav-link" href="/guess">\u731c\u6570\u5b57</a>
+</nav>
 <h1>\U0001f4cb Mood Tracker</h1>
 <p class="sub">\u8bb0\u5f55\u4f60\u7684\u5fc3\u60c5\uff0c\u67e5\u770b\u7edf\u8ba1\u8d8b\u52bf</p>
 
@@ -257,10 +267,20 @@ h1{font-size:22px;margin:6px 0}
 .back{margin-top:6px}
 .back a{color:#6fa8ff;font-size:13px;text-decoration:none}
 .back a:hover{text-decoration:underline}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px;background:#1a2130;border-radius:10px;padding:6px;margin-bottom:16px}
+.nav-link{flex:1;min-width:0;text-align:center;padding:8px 10px;border-radius:8px;color:#8a93a6;font-size:14px;font-weight:500;text-decoration:none}
+.nav-link:hover{background:#0f1420;color:#e8eaf0}
+.nav-active{background:#58d68d;color:#0f1420;font-weight:600}
+.nav-active:hover{background:#58d68d;color:#0f1420}
 </style>
 </head>
 <body>
 <div class="guess-container">
+  <nav class="site-nav" aria-label="站内导航">
+    <a class="nav-link" href="/">心情记录</a>
+    <a class="nav-link" href="/game">贪吃蛇</a>
+    <a class="nav-link nav-active" aria-current="page" href="/guess">猜数字</a>
+  </nav>
   <h1>🎯 猜数字</h1>
   <p class="sub">每局随机 1-100 · 提示大了/小了 · 看几次能猜中</p>
 

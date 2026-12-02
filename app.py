@@ -212,5 +212,11 @@ def index():
     )
 
 
+@app.route("/game")
+def game():
+    """Issue #4: 贪吃蛇游戏页（静态资源见 static/game/）"""
+    return app.send_static_file("game/index.html")
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

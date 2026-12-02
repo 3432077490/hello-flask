@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贪吃蛇 - Snake</title>
+<link rel="stylesheet" href="/static/game/game.css">
+</head>
+<body>
+<div class="game-container">
+  <h1>🐍 贪吃蛇</h1>
+  <p class="sub">方向键控制 · 吃食物变长计分 · 撞墙/撞自身判负</p>
+
+  <div class="hud">
+    <div class="hud-box"><span class="hud-label">得分</span><span class="hud-value" id="score">0</span></div>
+    <div class="hud-box"><span class="hud-label">长度</span><span class="hud-value" id="length">3</span></div>
+    <div class="hud-box"><span class="hud-label">节拍</span><span class="hud-value">150ms</span></div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="board" width="400" height="400"></canvas>
+    <div class="overlay" id="overlay" hidden>
+      <div class="overlay-title" id="overlayTitle">游戏结束</div>
+      <div class="overlay-text" id="overlayText"></div>
+      <button class="restart-btn" id="restartBtn" type="button">重新开始（空格）</button>
+    </div>
+  </div>
+
+  <p class="tip">游戏加载即开始；结束后按 空格 / 回车 或点击按钮重新开始。</p>
+  <p class="back"><a href="/">← 返回首页 Mood Tracker</a></p>
+</div>
+<script src="/static/game/game.js"></script>
+</body>
+</html>

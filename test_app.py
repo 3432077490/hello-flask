@@ -44,5 +44,32 @@ class TestMoodTracker(unittest.TestCase):
         self.assertIn("distribution", data)
 
 
+class TestSnakeGame(unittest.TestCase):
+    """Issue #4: /game 贪吃蛇游戏页路由与静态资源契约"""
+
+    def setUp(self):
+        self.client = app.test_client()
+        self.client.testing = True
+
+    def test_game_page_served(self):
+        r = self.client.get("/game")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/html", r.headers["Content-Type"])
+        self.assertIn(b"<canvas", r.data)
+        self.assertIn(b"static/game/game.css", r.data)
+        self.assertIn(b"static/game/game.js", r.data)
+
+    def test_game_static_assets_served(self):
+        css = self.client.get("/static/game/game.css")
+        self.assertEqual(css.status_code, 200)
+        self.assertIn("text/css", css.headers["Content-Type"])
+
+        js = self.client.get("/static/game/game.js")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("javascript", js.headers["Content-Type"])
+        self.assertIn(b"requestAnimationFrame", js.data)
+        self.assertIn(b"ArrowUp", js.data)
+
+
 if __name__ == "__main__":
     unittest.main()

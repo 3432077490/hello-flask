@@ -16,6 +16,7 @@ canvas{display:block}
   position:absolute;inset:0;background:rgba(10,14,22,.82);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;line-height:1.4;text-align:center;
 }
+.overlay[hidden]{display:none} /* display:flex 会覆盖 hidden 的 UA display:none，需显式压制 */
 .overlay-title{font-size:26px;font-weight:700;color:#ff5d5d}
 .overlay-text{font-size:14px;color:#c7cde0}
 .restart-btn{

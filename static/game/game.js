@@ -9,8 +9,7 @@
     grid: "#182238",
     snakeBody: "#58d68d",
     snakeHead: "#9ef0b6",
-    food: "#ff5d5d",
-    text: "#c7cde0"
+    food: "#ff5d5d"
   };
   var KEY_DIRS = {
     ArrowUp: { x: 0, y: -1 },
@@ -161,6 +160,7 @@
   requestAnimationFrame(function frame(now) {
     if (state === "running") {
       acc += now - prev;
+      if (acc > TICK_MS * 3) acc = TICK_MS * 3; // 标签页失焦恢复后限制追帧，避免连跑致死
       while (acc >= TICK_MS && state === "running") {
         step();
         acc -= TICK_MS;

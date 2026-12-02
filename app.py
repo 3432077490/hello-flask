@@ -1,8 +1,11 @@
 """心情追踪器 —— 极简 Flask Web 应用"""
+import os
+import random
 from datetime import datetime
-from flask import Flask, jsonify, request, render_template_string
+from flask import Flask, jsonify, request, render_template_string, session
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "hello-flask-session-key")
 
 MOODS = [
     {"emoji": "\U0001f600", "label": "\u5f00\u5fc3", "score": 5},
@@ -216,6 +219,117 @@ def index():
 def game():
     """Issue #4: 贪吃蛇游戏页（静态资源见 static/game/）"""
     return app.send_static_file("game/index.html")
+
+
+GUESS_MIN, GUESS_MAX = 1, 100
+
+GUESS_HTML = """\
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猜数字 - Guess</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;background:#0f1420;color:#e8eaf0;display:flex;justify-content:center;padding:24px 16px}
+.guess-container{width:100%;max-width:440px;text-align:center}
+h1{font-size:22px;margin:6px 0}
+.sub{color:#8a93a6;font-size:13px;margin-bottom:16px}
+.hud{display:flex;gap:12px;margin-bottom:16px}
+.hud-box{flex:1;background:#1a2130;border-radius:10px;padding:8px 10px}
+.hud-label{display:block;font-size:11px;color:#8a93a6}
+.hud-value{display:block;font-size:20px;font-weight:700;color:#58d68d}
+.guess-form{display:flex;gap:8px}
+.guess-input{flex:1;padding:10px 12px;border:1px solid #2a3348;border-radius:8px;background:#1a2130;color:#e8eaf0;font-size:15px;outline:none}
+.guess-input:focus{border-color:#58d68d}
+.guess-btn{padding:10px 22px;border:none;border-radius:8px;background:#58d68d;color:#0f1420;font-size:14px;font-weight:600;cursor:pointer}
+.guess-btn:hover{background:#6ee39d}
+.feedback{margin-top:14px;border-radius:10px;padding:12px;font-size:15px;line-height:1.6;background:#1a2130}
+.feedback-greater{color:#ffb85c}
+.feedback-less{color:#6fc3ff}
+.feedback-win{color:#58d68d;font-weight:700}
+.feedback-invalid{color:#ff8a8a}
+.feedback-over{color:#8a93a6}
+.restart{display:inline-block;margin-top:14px;padding:10px 22px;border:1px solid #2a3348;border-radius:8px;background:#1a2130;color:#e8eaf0;font-size:13px;cursor:pointer;text-decoration:none}
+.restart:hover{border-color:#58d68d;color:#58d68d}
+.tip{margin-top:12px;font-size:12px;color:#8a93a6}
+.back{margin-top:6px}
+.back a{color:#6fa8ff;font-size:13px;text-decoration:none}
+.back a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="guess-container">
+  <h1>🎯 猜数字</h1>
+  <p class="sub">每局随机 1-100 · 提示大了/小了 · 看几次能猜中</p>
+
+  <div class="hud">
+    <div class="hud-box"><span class="hud-label">本局已猜</span><span class="hud-value">{{ count }} 次</span></div>
+    <div class="hud-box"><span class="hud-label">数字范围</span><span class="hud-value">1-100</span></div>
+  </div>
+
+  {% if not won %}
+  <form class="guess-form" method="get" action="/guess">
+    <input class="guess-input" type="number" name="guess" min="1" max="100" step="1" placeholder="输入 1-100 的整数" required>
+    <button class="guess-btn" type="submit">猜一下</button>
+  </form>
+  {% endif %}
+
+  {% if feedback %}
+  <div class="feedback feedback-{{ feedback.kind }}">{{ feedback.text }}</div>
+  {% endif %}
+
+  <a class="restart" href="/guess?new=1">重开一局</a>
+  <p class="tip">重开一局会重新随机目标数，已猜次数清零。</p>
+  <p class="back"><a href="/">← 返回首页 Mood Tracker</a> · <a href="/game">贪吃蛇</a></p>
+</div>
+</body>
+</html>
+"""
+
+
+@app.route("/guess")
+def guess():
+    """Issue #8: 猜数字小游戏（session 维护每局目标数与猜测次数）"""
+    if request.args.get("new"):
+        for key in ("guess_target", "guess_count", "guess_won"):
+            session.pop(key, None)
+    if "guess_target" not in session:
+        session["guess_target"] = random.randint(GUESS_MIN, GUESS_MAX)
+        session["guess_count"] = 0
+        session["guess_won"] = False
+    feedback = None
+    raw = (request.args.get("guess") or "").strip()
+    if raw:
+        if session.get("guess_won"):
+            feedback = {"kind": "over", "text": "本局已结束，点击「重开一局」再开新局"}
+        else:
+            try:
+                value = int(raw)
+            except ValueError:
+                value = None
+            if value is None or not GUESS_MIN <= value <= GUESS_MAX:
+                feedback = {"kind": "invalid", "text": "请输入 1-100 之间的整数"}
+            else:
+                target = session["guess_target"]
+                session["guess_count"] += 1
+                if value < target:
+                    feedback = {"kind": "less", "text": f"{value} 小了，往大一点猜"}
+                elif value > target:
+                    feedback = {"kind": "greater", "text": f"{value} 大了，往小一点猜"}
+                else:
+                    session["guess_won"] = True
+                    feedback = {
+                        "kind": "win",
+                        "text": f"🎉 猜中了！答案就是 {target}，本局共猜了 {session['guess_count']} 次",
+                    }
+    return render_template_string(
+        GUESS_HTML,
+        feedback=feedback,
+        count=session.get("guess_count", 0),
+        won=session.get("guess_won", False),
+    )
 
 
 if __name__ == "__main__":

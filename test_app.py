@@ -143,6 +143,18 @@ class TestGuessGame(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertTrue(won)
 
+    def test_guess_bottom_back_link_removed(self):
+        """Issue #13: 底部冗余返回链接删除（顶部导航已覆盖跳转），游戏说明保留"""
+        r = self.client.get("/guess")
+        self.assertEqual(r.status_code, 200)
+        html = r.data.decode("utf-8")
+        self.assertNotIn('class="back"', html)
+        self.assertNotIn(".back", html)
+        self.assertNotIn("返回首页", html)
+        self.assertIn('class="tip"', html)
+        self.assertIn("重开一局会重新随机目标数", html)
+        self.assertIn('class="site-nav"', html)
+
 
 class TestSiteNavigation(unittest.TestCase):
     """Issue #10: 三页面统一顶部导航栏契约（存在性/互链/当前页高亮/窄屏 wrap）"""

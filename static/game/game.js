@@ -27,7 +27,7 @@
   var overlayTextEl = document.getElementById("overlayText");
   var restartBtn = document.getElementById("restartBtn");
 
-  var snake, direction, directionQueue, food, score, state; // state: "running" | "over" | "won"
+  var snake, direction, directionQueue, food, score, state; // state: "idle" | "running" | "over" | "won"
 
   function reset() {
     snake = [
@@ -42,6 +42,22 @@
     placeFood();
     updateHud();
     overlayEl.hidden = true;
+  }
+
+  // Issue #12: 进入页面先待机（画面静止不开局），点「开始游戏」/空格/回车才 reset 开局
+  function prepareIdle() {
+    snake = [
+      { x: 9, y: 10 },
+      { x: 8, y: 10 },
+      { x: 7, y: 10 }
+    ];
+    direction = { x: 1, y: 0 };
+    directionQueue = [];
+    score = 0;
+    state = "idle";
+    placeFood();
+    updateHud();
+    showOverlay("准备开始", "点「开始游戏」或按 空格 / 回车 开局", "开始游戏");
   }
 
   function updateHud() {
@@ -142,19 +158,22 @@
     var dir = KEY_DIRS[e.key];
     if (dir) {
       e.preventDefault(); // 游戏进行中阻止方向键滚动页面
-      if (state !== "running") { reset(); return; } // 结束后按方向键也可重开
-      queueDirection(dir);
+      if (state === "running") {
+        queueDirection(dir);
+      } else if (state !== "idle") {
+        reset(); // 结束后按方向键也可重开（idle 待机态方向键不开局，防误触）
+      }
     } else if ((e.key === " " || e.key === "Enter") && state !== "running") {
       e.preventDefault();
-      reset();
+      reset(); // idle 开局 / 结束后重开
     }
   });
 
   restartBtn.addEventListener("click", function () {
-    if (state !== "running") reset();
+    if (state !== "running") reset(); // idle 开局 / 结束后重开
   });
 
-  reset();
+  prepareIdle();
   var prev = performance.now();
   var acc = 0;
   requestAnimationFrame(function frame(now) {

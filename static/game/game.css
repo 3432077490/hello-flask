@@ -26,9 +26,6 @@ canvas{display:block}
 .restart-btn:hover{background:#6ee39d}
 .restart-btn:focus-visible{outline:2px solid #9ef0b6}
 .tip{margin-top:12px;font-size:12px;color:#8a93a6}
-.back{margin-top:6px}
-.back a{color:#6fa8ff;font-size:13px;text-decoration:none}
-.back a:hover{text-decoration:underline}
 .site-nav{display:flex;flex-wrap:wrap;gap:4px;background:#1a2130;border-radius:10px;padding:6px;margin-bottom:16px}
 .nav-link{flex:1;min-width:0;text-align:center;padding:8px 10px;border-radius:8px;color:#8a93a6;font-size:14px;font-weight:500;text-decoration:none}
 .nav-link:hover{background:#0f1420;color:#e8eaf0}

@@ -264,9 +264,6 @@ h1{font-size:22px;margin:6px 0}
 .restart{display:inline-block;margin-top:14px;padding:10px 22px;border:1px solid #2a3348;border-radius:8px;background:#1a2130;color:#e8eaf0;font-size:13px;cursor:pointer;text-decoration:none}
 .restart:hover{border-color:#58d68d;color:#58d68d}
 .tip{margin-top:12px;font-size:12px;color:#8a93a6}
-.back{margin-top:6px}
-.back a{color:#6fa8ff;font-size:13px;text-decoration:none}
-.back a:hover{text-decoration:underline}
 .site-nav{display:flex;flex-wrap:wrap;gap:4px;background:#1a2130;border-radius:10px;padding:6px;margin-bottom:16px}
 .nav-link{flex:1;min-width:0;text-align:center;padding:8px 10px;border-radius:8px;color:#8a93a6;font-size:14px;font-weight:500;text-decoration:none}
 .nav-link:hover{background:#0f1420;color:#e8eaf0}
@@ -302,7 +299,6 @@ h1{font-size:22px;margin:6px 0}
 
   <a class="restart" href="/guess?new=1">重开一局</a>
   <p class="tip">重开一局会重新随机目标数，已猜次数清零。</p>
-  <p class="back"><a href="/">← 返回首页 Mood Tracker</a> · <a href="/game">贪吃蛇</a></p>
 </div>
 </body>
 </html>

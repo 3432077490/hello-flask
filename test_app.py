@@ -71,6 +71,34 @@ class TestSnakeGame(unittest.TestCase):
         self.assertIn(b"ArrowUp", js.data)
 
 
+class TestSnakeIdleGate(unittest.TestCase):
+    """Issue #12: /game 待机开局闸门 + 底部冗余链接删除契约"""
+
+    def setUp(self):
+        self.client = app.test_client()
+        self.client.testing = True
+
+    def test_game_idle_gate_before_start(self):
+        r = self.client.get("/game")
+        html = r.data.decode("utf-8")
+        self.assertIn("开始游戏", html)  # 待机 overlay 的开局入口文案
+        js = self.client.get("/static/game/game.js")
+        self.assertEqual(js.status_code, 200)
+        js_text = js.data.decode("utf-8")
+        self.assertIn('"idle"', js_text)      # idle 待机态进入状态机
+        self.assertIn("prepareIdle", js_text)  # 加载只布景不开局
+        self.assertIn("开始游戏", js_text)     # 待机 overlay 按钮文案
+
+    def test_game_page_no_back_link(self):
+        r = self.client.get("/game")
+        html = r.data.decode("utf-8")
+        self.assertNotIn("返回首页", html)
+        self.assertNotIn('class="back"', html)
+        css = self.client.get("/static/game/game.css")
+        self.assertEqual(css.status_code, 200)
+        self.assertNotIn(".back", css.data.decode("utf-8"))
+
+
 class TestGuessGame(unittest.TestCase):
     """Issue #8: /guess 猜数字游戏路由契约（session 维护目标数与次数）"""
 
